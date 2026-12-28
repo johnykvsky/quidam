@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The project follows [Se
 
 Seeded output (values produced for a given seed and clock) is stable across **patch** releases. Minor and major releases may change it - every change is listed under **Seeded output changes**. See [Seed stability](docs/quidam.md#seed-stability).
 
+## [0.0.3] - 2026-12-28
+
+### Added
+
+- `Internet::safeUrl()` - URL in a reserved `example.*` domain, safe to request. New method of `InternetExtensionInterface` - classes implementing the interface from scratch need it, subclasses of `Core\Internet` have it
+- `Testing\UsesQuidamTrait` - PHPUnit trait: a generator per test, a failed test prints the seed which repeats it (`QUIDAM_SEED`)
+- Filler: lists with a docblock type (`list<ItemDto>`, `ItemDto[]`...) get 1-3 elements instead of staying empty
+- Filler: `int $id` counts objects of the class (1, 2, 3...) instead of a random 1-1000, which repeated
+
+### Fixed
+
+- `randomElements(unique: true)` compares strictly, like `unique()` - `'1'` and `'01'`, or `'0e123'` and `'0e456'` were the same value
+- `snowflake()` without date is monotonic - ids of the same millisecond (or a frozen clock) could repeat and weren't ordered
+- command line: values which can't be JSON (binary strings) print an error instead of an uncaught exception
+- command line: an integer option out of range (`--seed 99999999999999999999`) is an error, it was silently changed to `PHP_INT_MAX`
+- command line: big outputs (`-n 1000000`) don't run out of memory
+
+### Changed
+
+- CI also runs on PHP 8.6
+- docs: seeders and fixtures make unique emails from the record's id - `unique()` in forks can depend on other records; factories use the email of the same person; one set of performance numbers; `url()` and `domainName()` warn that the domain may be real
+
+### Seeded output changes
+
+An exception to the patch release rule - the old values were the bug:
+
+- `Uuid::snowflake()` without date - the second and later ids of the same millisecond (the first one is the same), and random values drawn after them
+- `randomElements(unique: true)` - only for lists with loosely equal values, i.e. `1` and `'1'`
+- Filler - objects with `int $id` or a list with a docblock type, and random values drawn after those fields
+
 ## [0.0.2] - 2026-10-13
 
 Dead languages: eleven language packs for fun, from the Akkadian of Babylon to Shakespeare's English - and Klingon - in `src/DeadLanguagePack`, with `ancient()` to pick one at random. See [Dead languages](docs/dead-languages.md).
@@ -50,5 +80,6 @@ Initial release - DummyGenerator's architecture (DI container, interfaces for ev
 - built-in container with no dependencies besides `psr/clock` and `psr/container`; other containers via adapters
 - `Testing\SeedSnapshot` to guard seeded output of packs and extensions
 
+[0.0.3]: https://github.com/johnykvsky/quidam/releases/tag/v0.0.3
 [0.0.2]: https://github.com/johnykvsky/quidam/releases/tag/v0.0.2
 [0.0.1]: https://github.com/johnykvsky/quidam/releases/tag/v0.0.1

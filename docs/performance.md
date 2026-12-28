@@ -12,6 +12,8 @@ Measured 2026-10-09. Raw data: [`bench/results/2026-10-09_213845.json`](../bench
 
 Quidam is measured twice - on PHP-DI (default) and on the built-in container (`Quidam::create(containerFactory: new SimpleContainerFactory())`). Everything else is the same code.
 
+> **Current numbers are in the re-run and its update at the end** (a new instance 0.4 µs, 2-6× faster than FakerPHP) - the summary below is the first measurement.
+
 ## Summary
 
 * **Per operation Quidam runs at DummySlim speed on either container** - in the 26 shared value scenarios within 1-4% of DummySlim (built-in container mostly within 1%). PHP-DI adds ~10 ns per `ext()` (101 vs 91 ns), visible only on the cheapest operations (`randomElement`, `uuid` 4-10% slower than on the built-in container). DummyGenerator was slow because of `__call()` and `parse()`, not PHP-DI.
@@ -179,7 +181,7 @@ Measured 2026-10-11. Raw data: [`bench/results/2026-10-11_210619.json`](../bench
   | profile record | 25.42 µs | 38.57 µs | +52% | `Profile::person()` now has a phone (~1.6 µs) and a consistent `addressData()` (~6.5 µs) |
   | unique email (1000 per scope) | 5.10 µs | 6.14 µs | +20% | `email()` |
 
-* **Compared with DummySlim** Quidam is now within 1.0-1.5× (was 1.0-1.1×): the same speed for numbers, text, dates, payments and UUIDs, 1.1-1.4× for name-based values, which do the extra work above. Compared with **FakerPHP** it stays 2-9× faster for names, emails, addresses and text, and equal for IBAN and cards; compared with **full DummyGenerator** names and emails are 20-30× faster and lorem text ~500× faster.
+* **Compared with DummySlim** Quidam is now within 1.0-1.5× (was 1.0-1.1×): the same speed for numbers, text, dates, payments and UUIDs, 1.1-1.4× for name-based values, which do the extra work above. Compared with **FakerPHP** it is 2-6× faster for names, emails, addresses and text, and equal for IBAN and cards; compared with **full DummyGenerator** names and emails are 20-30× faster and lorem text ~500× faster.
 * **New: add-ons are measured** - `realText()` (Text add-on) 41 µs per call and 11 ms to build the model, the same as DummySlim; `template` (Template add-on) 7.9 µs vs DummySlim's 6.2 µs. Peak memory of the whole micro run is 11.8 MB instead of 2.7 MB because it now includes the `realText()` model (8.8 MB), as DummySlim's and FakerPHP's always did.
 * **Instance creation was unchanged in this run** - `create()` 1.22 µs vs DummySlim's 0.31 µs; the gap was building the definition array from `DefinitionPack` on every `create()`. Improved right after - see [Update: instance creation](#update-instance-creation).
 * **A regression found and fixed while measuring**: first names merged the gendered and unisex lists on every call (+290 ns per first name - `name()` was 1.22 µs, `email()` 2.18 µs). The lists are now merged once per class. Seeded output didn't change. The run with the regression is kept in [`bench/results/2026-10-11_210023.json`](../bench/results/2026-10-11_210023.json).

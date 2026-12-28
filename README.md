@@ -27,7 +27,7 @@ And since the name is Latin, there's a [Latin language pack](src/DeadLanguagePac
 composer require johnykvsky/quidam --dev
 ```
 
-Requires PHP >= 8.4 (tested on 8.4 and 8.5). Dependencies: `psr/clock`, `psr/container` - the container is built in.
+Requires PHP >= 8.4 (tested on 8.4, 8.5 and 8.6). Dependencies: `psr/clock`, `psr/container` - the container is built in.
 
 # Usage
 
@@ -182,7 +182,7 @@ Details, method and the PHP-DI comparison: [docs/performance.md](docs/performanc
 | [`EnumExtensionInterface`](docs/extensions/enum.md) | `enumCase`, `enumValue` |
 | [`FileExtensionInterface`](docs/extensions/file.md) | `mimeType`, `extension`, `fileName`, `mimeTypeForExtension`, `directoryPath`, `filePath`, `csv`, `json`, `fileSize`, `fileSizeFormatted` |
 | [`HashExtensionInterface`](docs/extensions/hash.md) | `md5`, `sha1`, `sha256`, `sha512`, `base64`, `base64Url`, `jwt`, `apiKey` |
-| [`InternetExtensionInterface`](docs/extensions/internet.md) | `email`, `freeEmail`, `companyEmail`, `safeEmailDomain`, `freeEmailDomain`, `userName`, `password`, `domainName`, `domainWord`, `tld`, `url`, `protocol`, `hostname`, `hashtag`, `socialHandle`, `urlPath`, `slug`, `ipv4`, `ipv4Cidr`, `localIpv4`, `ipv6`, `ipv6Cidr`, `macAddress`, `port`, `httpMethod`, `httpStatusCode` |
+| [`InternetExtensionInterface`](docs/extensions/internet.md) | `email`, `freeEmail`, `companyEmail`, `safeEmailDomain`, `freeEmailDomain`, `userName`, `password`, `domainName`, `domainWord`, `tld`, `url`, `safeUrl`, `protocol`, `hostname`, `hashtag`, `socialHandle`, `urlPath`, `slug`, `ipv4`, `ipv4Cidr`, `localIpv4`, `ipv6`, `ipv6Cidr`, `macAddress`, `port`, `httpMethod`, `httpStatusCode` |
 | [`LanguageExtensionInterface`](docs/extensions/language.md) | `language`, `languageCode`, `languageData`, `locale` |
 | [`LoremExtensionInterface`](docs/extensions/lorem.md) | `word`, `words`, `sentence`, `sentences`, `paragraph`, `paragraphs`, `text` |
 | [`NumberExtensionInterface`](docs/extensions/number.md) | `numberBetween`, `randomDigit`, `randomDigitNotZero`, `randomNumber`, `randomFloat`, `gaussian`, `gaussianInt`, `percentage`, `boolean` |
@@ -214,6 +214,7 @@ $generator->ext(EdgeCasesInterface::class)->string('unicode');      // strings t
 ```
 
 * **Command line** - `vendor/bin/quidam internet.email -n 5 --unique`, templates, JSON / CSV, language packs (`-l pl_PL`) ([docs/cli.md](docs/cli.md))
+* **UsesQuidamTrait** - PHPUnit trait: random data on every run, a failed test prints the seed which repeats it ([docs](docs/integrations.md#phpunit---random-seed-you-can-reproduce))
 * **SeedSnapshot** - `Quidam\Testing\SeedSnapshot` guards seeded output of your packs and extensions ([docs](docs/quidam.md#the-same-guard-for-your-extensions-and-packs))
 
 Details: [docs/index.md#add-ons](docs/index.md#add-ons).

@@ -19,6 +19,7 @@ Emails, usernames, passwords, domains, URLs, IP and MAC addresses, HTTP methods 
 | `domainWord()` | `string` | `'sullivansolutions'` |
 | `tld()` | `string` | `'com'` |
 | `url(bool $withQuery = false)` | `string` | `'https://norris-labs.biz/'`, `'https://www.hill.com/rem-omnis-ut.html'`, with query `'http://butlertech.com/in-quod-facere?totam=20'` |
+| `safeUrl(bool $withQuery = false)` | `string` - in reserved `example.com/org/net` domain | `'https://www.example.org/rem-omnis-ut.html'` |
 | `protocol()` | `string` - `https` (70%) or `http` | `'https'` |
 | `hostname()` | `string` - server host name | `'cache-31.king-online.com'` |
 | `slug(int $nbWords = 6, bool $variableNbWords = true)` | `string` | `'quos-at-eum-quisquam-autem'` |
@@ -63,8 +64,8 @@ $request = [
 ## Notes
 
 * `companyEmail()` uses a generated domain (`domainName()`), which may exist - unlike `email()`, it's not guaranteed unreachable. Use it for display, not for sending
+* `url()`, `domainName()` and `hostname()` use generated domains too, which may be real sites - don't request them. When code under test follows the link, use `safeUrl()`: reserved `example.*` domains (RFC 2606)
 * CIDR networks have host bits zeroed (`ipv4Cidr()` / `ipv6Cidr()` are based on public `ipv4()` / `ipv6()`), so they parse as networks in `ip`/`cidr` libraries
-
 * `email()` is safe - reserved `example.*` domains can't reach a real inbox. `freeEmail()` uses real providers (`gmail.com`, `outlook.com`, `yahoo.com`, `hotmail.com`) - don't send anything to them
 * usernames are built from [Person](person.md) names in 6 formats (`first.last`, `last.first`, `first_last`, `first.last42`, `flast42`, `first123`) - 10 000 draws give ~9 870 unique ones
 * `userName()`, `email()` and `freeEmail()` accept names - to match a person you already generated. For a whole matching record (name, gender, email, birth date) use [`Profile::person()`](profile.md)

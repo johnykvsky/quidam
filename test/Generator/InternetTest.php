@@ -31,6 +31,15 @@ final class InternetTest extends GeneratorTestCase
         self::assertCount(3, explode('-', $internet->slug(3, false)));
     }
 
+    public function testSafeUrl(): void
+    {
+        $internet = $this->dummy->ext(InternetExtensionInterface::class);
+
+        $this->assertAlwaysMatches('/^https?:\/\/(www\.)?example\.(com|org|net)\/([a-z-]+(\.html)?)?$/', static fn (): string => $internet->safeUrl());
+        $this->assertAlwaysMatches('/^https?:\/\/(www\.)?example\.(com|org|net)\/[a-z.-]*\?[a-z]+=/', static fn (): string => $internet->safeUrl(true));
+        self::assertAlwaysValid(FILTER_VALIDATE_URL, static fn (): string => $internet->safeUrl(true));
+    }
+
     public function testPassword(): void
     {
         $internet = $this->dummy->ext(InternetExtensionInterface::class);

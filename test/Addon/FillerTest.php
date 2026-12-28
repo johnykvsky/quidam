@@ -18,8 +18,12 @@ use Quidam\Test\Fixtures\Filler\FillerGenderEnum;
 use Quidam\Test\Fixtures\Filler\FillerGenders;
 use Quidam\Test\Fixtures\Filler\FillerLoop;
 use Quidam\Test\Fixtures\Filler\FillerNode;
+use Quidam\Test\Fixtures\Filler\FillerOrder;
+use Quidam\Test\Fixtures\Filler\FillerRow;
 use Quidam\Test\Fixtures\Filler\FillerService;
+use Quidam\Test\Fixtures\Filler\FillerTree;
 use Quidam\Test\Fixtures\Filler\FillerUser;
+use Quidam\Test\Fixtures\Filler\Nested\FillerValue;
 use Quidam\Test\Fixtures\Filler\ShopFiller;
 use Quidam\Test\Fixtures\FrozenClock;
 use Quidam\Test\Fixtures\Suit;
@@ -146,6 +150,86 @@ final class FillerTest extends TestCase
         $this->filler->make(FillerService::class);
     }
 
+    public function testTypedLists(): void
+    {
+        for ($i = 0; $i < 30; ++$i) {
+            $order = $this->filler->make(FillerOrder::class);
+
+            foreach ([$order->items, $order->promoted, $order->short, $order->property, $order->imported, $order->suits, $order->numbers, $order->dates] as $list) {
+                self::assertGreaterThanOrEqual(1, count($list));
+                self::assertLessThanOrEqual(3, count($list));
+            }
+
+            self::assertSame([FillerAddress::class], self::types([...$order->items, ...$order->promoted, ...$order->short, ...$order->property]));
+            self::assertSame([FillerValue::class], self::types($order->imported));
+            self::assertSame([Suit::class], self::types($order->suits));
+            self::assertSame(['int'], self::types($order->numbers));
+            self::assertSame([DateTimeImmutable::class], self::types($order->dates));
+        }
+    }
+
+    public function testListTypesAreResolvedThroughGroupImports(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'quidam');
+        self::assertIsString($file);
+
+        try {
+            file_put_contents($file, <<<'PHP'
+                <?php
+                namespace Quidam\Test\Generated;
+                use Quidam\Test\Fixtures\Filler\{FillerAddress, Nested\FillerValue as Value};
+                final class GroupImports { /** @var list<FillerAddress> */ public array $a; /** @var Value[] */ public array $b; }
+                PHP);
+            $before = get_declared_classes();
+            require $file;
+            [$class] = array_values(array_diff(get_declared_classes(), $before));
+            $lists = get_object_vars($this->filler->make($class));
+
+            self::assertIsArray($lists['a']);
+            self::assertIsArray($lists['b']);
+            self::assertSame([FillerAddress::class], self::types($lists['a']));
+            self::assertSame([FillerValue::class], self::types($lists['b']));
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function testListsWhichCannotBeFilledStayEmpty(): void
+    {
+        $order = $this->filler->make(FillerOrder::class);
+
+        self::assertSame([], $order->untyped);
+        self::assertSame([], $order->clocks, 'interface');
+        self::assertSame([], $order->services, 'elements need an override');
+        self::assertSame([], $order->map, 'string keys');
+        self::assertSame([], $order->defaults, 'default value kept');
+        self::assertSame([], $this->filler->make(FillerOrder::class, ['items' => []])->items);
+    }
+
+    public function testListsOfTheSameClassStopAtMaxDepth(): void
+    {
+        $node = $this->filler->make(FillerTree::class);
+
+        for ($depth = 0; $node->children !== []; ++$depth) {
+            $node = $node->children[0];
+        }
+
+        self::assertSame(3, $depth);
+    }
+
+    public function testIntIdsCountObjectsOfEachClass(): void
+    {
+        $generator = Quidam::create();
+        $filler = $generator->ext(FillerInterface::class);
+        $ids = array_map(static fn (): int => $filler->make(FillerRow::class)->id, range(1, 5));
+
+        self::assertSame([1, 2, 3, 4, 5], $ids);
+        self::assertSame(1, $filler->make(FillerTree::class)->id, 'own counter of every class');
+        self::assertSame(6, $generator->fork('rows.6')->ext(FillerInterface::class)->make(FillerRow::class)->id, 'shared with forks');
+        self::assertSame(99, $filler->make(FillerRow::class, ['id' => 99])->id);
+        self::assertNull($filler->make(FillerRow::class)->parentId, 'default kept');
+    }
+
     public function testNotInstantiable(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -228,5 +312,14 @@ final class FillerTest extends TestCase
             self::assertMatchesRegularExpression('/^0[1-9][\d ]{9,11}$/', $phone);
             self::assertStringStartsWith($userName . '@', $email);
         }
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @return list<string>
+     */
+    private static function types(array $values): array
+    {
+        return array_values(array_unique(array_map(get_debug_type(...), $values)));
     }
 }

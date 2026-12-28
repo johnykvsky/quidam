@@ -9,6 +9,7 @@ use Quidam\Exception\InvalidArgumentException;
 use Random\Engine;
 use Random\IntervalBoundary;
 use Random\Randomizer as PhpRandomizer;
+use UnitEnum;
 
 /**
  * Base for randomizers built on PHP Random\Randomizer - subclass passes the engine:
@@ -115,7 +116,7 @@ abstract class CoreRandomizer implements RandomizerInterface
             return $result;
         }
 
-        $array = array_unique($array, SORT_REGULAR);
+        $array = $this->uniqueValues($array);
 
         if ($count > count($array)) {
             throw new InvalidArgumentException('Number of unique elements is lower than requested number of elements.');
@@ -178,5 +179,54 @@ abstract class CoreRandomizer implements RandomizerInterface
     public function shuffleElements(array $array): array
     {
         return $this->randomizer->shuffleArray($array);
+    }
+
+    /**
+     * First occurrence of every value, keys preserved. Strict - 1, '1' and '01' are different values, like in
+     * Quidam::unique() - only objects are compared by their properties (equal dates or DTOs are the same value).
+     *
+     * @param array<T> $array
+     * @return array<T>
+     *
+     * @template T
+     */
+    private function uniqueValues(array $array): array
+    {
+        $kept = [];
+        $seen = [];
+        $objects = [];
+        $others = [];
+
+        foreach ($array as $key => $value) {
+            if (is_object($value) && !$value instanceof UnitEnum) {
+                $objects[$value::class][$key] = $value;
+                continue;
+            }
+
+            // a hash lookup, so long lists stay fast
+            $hash = match (true) {
+                is_int($value) => 'int ' . $value,
+                is_string($value) => 'string ' . $value,
+                is_float($value) => 'float ' . pack('d', $value + 0.0),
+                $value instanceof UnitEnum => 'enum ' . $value::class . '::' . $value->name,
+                default => null,
+            };
+
+            if ($hash !== null) {
+                if (!isset($seen[$hash])) {
+                    $seen[$hash] = true;
+                    $kept[$key] = true;
+                }
+            } elseif (!in_array($value, $others, true)) {
+                $others[] = $value;
+                $kept[$key] = true;
+            }
+        }
+
+        foreach ($objects as $sameClass) {
+            $kept += array_unique($sameClass, SORT_REGULAR);
+        }
+
+        return array_intersect_key($array, $kept);
     }
 }

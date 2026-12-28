@@ -321,6 +321,10 @@
         "http://gorski-net.pl/earum-placeat-voluptates-illo-exercitationem-soluta-ex",
         "https://www.michalska.eu/"
     ],
+    "1 Internet::safeUrl()": [
+        "http://example.org/reprehenderit-cupiditate-deserunt-error-earum.html",
+        "http://example.com/"
+    ],
     "1 Internet::protocol()": [
         "http",
         "http"
@@ -1163,6 +1167,10 @@
         "https://www.nawrockiapps.pl/",
         "https://www.nowickasolutions.eu/accusantium-repudiandae-voluptatum-quod-in-quibusdam-dicta.html"
     ],
+    "42 Internet::safeUrl()": [
+        "https://www.example.net/minus-dolorem-eligendi-consectetur-ut-tempora-quo",
+        "https://example.com/accusantium-repudiandae-voluptatum-quod-in-quibusdam-dicta.html"
+    ],
     "42 Internet::protocol()": [
         "https",
         "https"
@@ -2004,6 +2012,10 @@
     "2026 Internet::url()": [
         "http://www.piatek-labs.com/",
         "https://www.duda.com.pl/a-placeat-neque-ipsam.html"
+    ],
+    "2026 Internet::safeUrl()": [
+        "http://www.example.com/quia-impedit-odit-fugiat-quisquam-harum-ea.html",
+        "https://example.net/placeat-neque-ipsam-voluptates-aspernatur-inventore-ea"
     ],
     "2026 Internet::protocol()": [
         "http",

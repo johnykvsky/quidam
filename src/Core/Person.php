@@ -120,9 +120,6 @@ class Person implements PersonExtensionInterface
     }
 
     /**
-     * e.g. "Jr.", "III", "PhD"
-     */
-    /**
      * Age in years, e.g. 34 - for an age matching a birth date use profile()->person()
      */
     public function age(int $min = 18, int $max = 80): int
@@ -145,6 +142,9 @@ class Person implements PersonExtensionInterface
         return implode($separator, array_map(static fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)), $parts));
     }
 
+    /**
+     * e.g. "Jr.", "III", "PhD"
+     */
     public function suffix(): string
     {
         return $this->randomizer->randomElement(static::SUFFIX);

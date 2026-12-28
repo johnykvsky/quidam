@@ -31,7 +31,7 @@ What Quidam does differently from [FakerPHP](https://github.com/FakerPHP/Faker),
 | Locales | 75, data and conventions mixed in each provider | neutral core, one included pack ([pl_PL](../src/LanguagePack/pl_PL/README.md)) - `LocaleInterface` (conventions) + overridable data |
 | Dependencies | none | `psr/clock`, `psr/container` |
 | Data quality | values that fail validators: unassigned barcode prefixes, multicast MACs, weak passwords, floats out of range, 2014 user agents | real prefixes, valid formats, current data - [measured](data-quality.md) |
-| Speed | | 2-9× faster for most values, instances ~17× cheaper |
+| Speed | | 2-6× faster for most values, instances ~50× cheaper |
 | PHP | 7.4+ | 8.4+ |
 
 ## API and design
@@ -164,9 +164,9 @@ Measured side by side, generator by generator: [Data quality - generators improv
 
 Measured on the same machine ([details](performance.md)), Quidam on the built-in container:
 
-* startup 3.1 ms vs 5.6 ms, a new instance 1.2 µs vs 20 µs
-* names, emails, addresses and text 2-9× faster; an 8-field user record 21 µs vs 67 µs
-* 1000 unique emails 5.1 µs per email vs 19 µs
+* startup 3.3 ms vs 5.7 ms, a new instance 0.4 µs vs 20 µs
+* names, emails, addresses and text 2-6× faster; an 8-field user record 24 µs vs 66 µs
+* 1000 unique emails 6.1 µs per email vs 19 µs
 
 ## What Faker still has
 

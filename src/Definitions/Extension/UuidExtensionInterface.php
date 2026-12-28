@@ -53,7 +53,8 @@ interface UuidExtensionInterface extends ExtensionInterface
 
     /**
      * Snowflake id (64-bit int: 41 bits of milliseconds since $epoch, 10 bits worker, 12 bits sequence) -
-     * sortable by time, e.g. 1846382094818476032. Uses clock "now" when no date given.
+     * sortable by time, e.g. 1846382094818476032. Without date uses clock "now" and is monotonic - every next
+     * snowflake() is higher than previous one, also within the same millisecond (or with frozen clock).
      *
      * @param int $epoch Milliseconds since unix epoch, Twitter one by default (Discord: 1420070400000)
      */

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Quidam\Core;
 
+use Closure;
 use Quidam\Definitions\Extension\InternetExtensionInterface;
 use Quidam\Definitions\Extension\LoremExtensionInterface;
 use Quidam\Definitions\Extension\PersonExtensionInterface;
@@ -148,6 +149,9 @@ class Internet implements InternetExtensionInterface
         return implode('', $this->randomizer->shuffleElements($characters));
     }
 
+    /**
+     * Generated domain, e.g. "norris-labs.biz" - may be a real one, see safeEmailDomain() for reserved domains
+     */
     public function domainName(): string
     {
         return $this->domainWord() . '.' . $this->tld();
@@ -169,30 +173,25 @@ class Internet implements InternetExtensionInterface
         return $this->randomizer->randomElement(static::TLD);
     }
 
-    /** @param bool $withQuery Appends 1-3 query parameters, e.g. "?page=4&sort=quia" */
+    /**
+     * URL in a generated domain (domainName()) - may be a real one, don't request it. See safeUrl() for reserved domains.
+     *
+     * @param bool $withQuery Appends 1-3 query parameters, e.g. "?page=4&sort=quia"
+     */
     public function url(bool $withQuery = false): string
     {
-        $url = ($this->randomizer->getBool(70) ? 'https://' : 'http://')
-            . ($this->randomizer->getBool() ? 'www.' : '')
-            . $this->domainName()
-            . '/';
+        return $this->buildUrl($this->domainName(...), $withQuery);
+    }
 
-        $url = match ($this->randomizer->getInt(0, 2)) {
-            0 => $url,
-            1 => $url . $this->slug(),
-            default => $url . $this->slug() . '.html',
-        };
-
-        if (!$withQuery) {
-            return $url;
-        }
-
-        $query = [];
-        for ($i = $this->randomizer->getInt(1, 3); $i > 0; --$i) {
-            $query[$this->lorem->word()] = $this->randomizer->getBool() ? $this->randomizer->getInt(1, 100) : $this->lorem->word();
-        }
-
-        return $url . '?' . http_build_query($query);
+    /**
+     * URL in reserved example.* domain - safe to request, there's no real site behind it, e.g.
+     * "https://www.example.org/rem-omnis-ut.html"
+     *
+     * @param bool $withQuery Appends 1-3 query parameters, e.g. "?page=4&sort=quia"
+     */
+    public function safeUrl(bool $withQuery = false): string
+    {
+        return $this->buildUrl($this->safeEmailDomain(...), $withQuery);
     }
 
     /**
@@ -204,7 +203,7 @@ class Internet implements InternetExtensionInterface
     }
 
     /**
-     * Server host name, e.g. "web-03.norris-labs.biz"
+     * Server host name in a generated domain (may be a real one), e.g. "web-03.norris-labs.biz"
      */
     public function hostname(): string
     {
@@ -362,6 +361,32 @@ class Internet implements InternetExtensionInterface
         }
 
         return $this->randomizer->randomElement(static::HTTP_STATUS_CODES[$category]);
+    }
+
+    /** @param Closure(): string $domain */
+    protected function buildUrl(Closure $domain, bool $withQuery): string
+    {
+        $url = ($this->randomizer->getBool(70) ? 'https://' : 'http://')
+            . ($this->randomizer->getBool() ? 'www.' : '')
+            . $domain()
+            . '/';
+
+        $url = match ($this->randomizer->getInt(0, 2)) {
+            0 => $url,
+            1 => $url . $this->slug(),
+            default => $url . $this->slug() . '.html',
+        };
+
+        if (!$withQuery) {
+            return $url;
+        }
+
+        $query = [];
+        for ($i = $this->randomizer->getInt(1, 3); $i > 0; --$i) {
+            $query[$this->lorem->word()] = $this->randomizer->getBool() ? $this->randomizer->getInt(1, 100) : $this->lorem->word();
+        }
+
+        return $url . '?' . http_build_query($query);
     }
 
     /**

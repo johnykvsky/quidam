@@ -26,6 +26,11 @@ class Uuid implements UuidExtensionInterface
     /** @var list<int> Base32 digits (0-31) of the last ULID randomness */
     private array $lastUlidRandom = [];
 
+    private int $lastSnowflakeMsec = -1;
+
+    /** Worker (10 bits) and sequence (12 bits) of the last snowflake() */
+    private int $lastSnowflakeBits = 0;
+
     public function __construct(
         protected readonly RandomizerInterface $randomizer,
         protected readonly ClockInterface $clock,
@@ -78,19 +83,23 @@ class Uuid implements UuidExtensionInterface
 
     /**
      * Snowflake id (64-bit int: 41 bits of milliseconds since $epoch, 10 bits worker, 12 bits sequence) -
-     * sortable by time, e.g. 1846382094818476032. Uses clock "now" when no date given.
+     * sortable by time, e.g. 1846382094818476032. Without date uses clock "now" and is monotonic - every next
+     * snowflake() is higher than previous one, also within the same millisecond (or with frozen clock).
      *
      * @param int $epoch Milliseconds since unix epoch, Twitter one by default (Discord: 1420070400000)
      */
     public function snowflake(?DateTimeInterface $dateTime = null, int $epoch = self::SNOWFLAKE_EPOCH): int
     {
-        $elapsed = $this->milliseconds($dateTime) - $epoch;
+        [$msec, $bits] = $dateTime === null
+            ? $this->nextSnowflake()
+            : [$this->milliseconds($dateTime), $this->snowflakeBits()];
+        $elapsed = $msec - $epoch;
 
         if ($elapsed < 0 || $elapsed >= 1 << 41) {
             throw new InvalidArgumentException('snowflake() date must be within 69 years after $epoch');
         }
 
-        return ($elapsed << 22) | ($this->randomizer->getInt(0, 1023) << 12) | $this->randomizer->getInt(0, 4095);
+        return ($elapsed << 22) | $bits;
     }
 
     /**
@@ -241,6 +250,38 @@ class Uuid implements UuidExtensionInterface
         }
 
         return [++$this->lastUlidMsec, $this->lastUlidRandom = $this->ulidRandom()];
+    }
+
+    /**
+     * Random worker id (10 bits) and sequence (12 bits)
+     */
+    protected function snowflakeBits(): int
+    {
+        return ($this->randomizer->getInt(0, 1023) << 12) | $this->randomizer->getInt(0, 4095);
+    }
+
+    /**
+     * Returns [milliseconds, worker and sequence] always greater than previous call: in a later millisecond fresh
+     * ones, in the same (or earlier) one the same worker with sequence + 1; when 12 bits of the sequence overflow,
+     * timestamp moves 1 ms forward.
+     *
+     * @return array{int, int}
+     */
+    protected function nextSnowflake(): array
+    {
+        $msec = $this->milliseconds(null);
+
+        if ($msec > $this->lastSnowflakeMsec) {
+            $this->lastSnowflakeMsec = $msec;
+            $this->lastSnowflakeBits = $this->snowflakeBits();
+        } elseif (($this->lastSnowflakeBits & 0xfff) === 0xfff) {
+            ++$this->lastSnowflakeMsec;
+            $this->lastSnowflakeBits &= ~0xfff;
+        } else {
+            ++$this->lastSnowflakeBits;
+        }
+
+        return [$this->lastSnowflakeMsec, $this->lastSnowflakeBits];
     }
 
     /**

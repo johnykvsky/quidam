@@ -9,6 +9,7 @@ use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use JsonException;
 use Psr\Clock\ClockInterface;
 use Quidam\Clock\FrozenClock;
 use Quidam\Clock\SystemClock;
@@ -98,7 +99,17 @@ final class Application
                 return self::EXIT_OK;
             }
 
-            fwrite($stdout, $this->format($this->generate($options), $options['format'], $options['count']));
+            // through a temporary stream (on disk when big) - output of any size in constant memory, none on error
+            $output = fopen('php://temp', 'w+');
+
+            if ($output === false) {
+                throw new RuntimeException('Cannot open temporary stream');
+            }
+
+            $this->write($this->generate($options), $options['format'], $options['count'], $output);
+            rewind($output);
+            stream_copy_to_stream($output, $stdout);
+            fclose($output);
 
             return self::EXIT_OK;
         } catch (QuidamExceptionInterface $e) {
@@ -110,9 +121,9 @@ final class Application
 
     /**
      * @param array{expression: ?string, template: ?string, count: int, seed: ?int, unique: bool, format: string, now: ?string, timezone: ?string, list: ?string, language: class-string<ProviderPackInterface>|null, config: ?string, help: bool} $options
-     * @return list<mixed>
+     * @return iterable<mixed>
      */
-    private function generate(array $options): array
+    private function generate(array $options): iterable
     {
         $timezone = new DateTimeZone($options['timezone'] ?? date_default_timezone_get());
         $clock = $options['now'] !== null ? new FrozenClock($this->date($options['now'], $timezone)) : new SystemClock($timezone);
@@ -124,9 +135,9 @@ final class Application
 
         $generate = static fn (): mixed => $text !== null ? $template->parse($text) : $template->evaluate((string) $expression);
 
-        return $generator->many($options['count'], static fn (Quidam $g): mixed => $options['unique']
-            ? $g->unique('cli', static fn (): mixed => $generate())
-            : $generate());
+        for ($i = 0; $i < $options['count']; ++$i) {
+            yield $options['unique'] ? $generator->unique('cli', $generate) : $generate();
+        }
     }
 
     /**
@@ -226,19 +237,48 @@ final class Application
         }
     }
 
-    /** @param list<mixed> $values */
-    private function format(array $values, string $format, int $count): string
+    /**
+     * Writes values in given format one by one
+     *
+     * @param iterable<mixed> $values
+     * @param resource $stream
+     */
+    private function write(iterable $values, string $format, int $count, $stream): void
     {
-        $values = array_map($this->plain(...), $values);
+        if ($format === 'csv') {
+            $this->writeCsv($values, $stream);
 
-        return match ($format) {
-            'json' => json_encode($count === 1 ? $values[0] : $values, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n",
-            'csv' => $this->csv($values),
-            default => implode('', array_map(
-                static fn (mixed $value): string => (is_array($value) ? json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : self::scalar($value)) . "\n",
-                $values,
-            )),
-        };
+            return;
+        }
+
+        $separator = "[\n    ";
+
+        foreach ($values as $value) {
+            $value = $this->plain($value);
+
+            if ($format === 'text') {
+                fwrite($stream, (is_array($value) ? self::json($value) : self::scalar($value)) . "\n");
+            } elseif ($count === 1) {
+                fwrite($stream, self::json($value, JSON_PRETTY_PRINT) . "\n");
+            } else {
+                // item of a pretty printed list - line breaks inside strings are escaped, so these are only the layout
+                fwrite($stream, $separator . str_replace("\n", "\n    ", self::json($value, JSON_PRETTY_PRINT)));
+                $separator = ",\n    ";
+            }
+        }
+
+        if ($format === 'json' && $count > 1) {
+            fwrite($stream, "\n]\n");
+        }
+    }
+
+    private static function json(mixed $value, int $flags = 0): string
+    {
+        try {
+            return json_encode($value, $flags | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw new InvalidArgumentException(sprintf('Value cannot be written as JSON: %s', $e->getMessage()), 0, $e);
+        }
     }
 
     /**
@@ -256,37 +296,30 @@ final class Application
         };
     }
 
-    /** @param list<mixed> $values */
-    private function csv(array $values): string
+    /**
+     * @param iterable<mixed> $values
+     * @param resource $stream
+     */
+    private function writeCsv(iterable $values, $stream): void
     {
-        $stream = fopen('php://memory', 'w+');
-
-        if ($stream === false) {
-            throw new RuntimeException('Cannot open memory stream');
-        }
-
-        $first = $values[0] ?? null;
-        $header = is_array($first) ? array_map(strval(...), array_keys($first)) : ['value'];
-        fputcsv($stream, $header, ',', '"', '');
+        $header = null;
 
         foreach ($values as $value) {
-            $row = is_array($value) ? $value : [$value];
+            $value = $this->plain($value);
+            $columns = is_array($value) ? array_keys($value) : null;
 
-            if (count($row) !== count($header) || (is_array($value) && array_keys($value) !== array_keys((array) $first))) {
+            if ($header === null) {
+                $header = [$columns];
+                fputcsv($stream, $columns === null ? ['value'] : array_map(strval(...), $columns), ',', '"', '');
+            } elseif ($header !== [$columns]) {
                 throw new InvalidArgumentException('CSV needs values of the same shape - use --format json');
             }
 
             fputcsv($stream, array_map(
-                static fn (mixed $cell): string => is_array($cell) ? (string) json_encode($cell, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : self::scalar($cell),
-                array_values($row),
+                static fn (mixed $cell): string => is_array($cell) ? self::json($cell) : self::scalar($cell),
+                is_array($value) ? array_values($value) : [$value],
             ), ',', '"', '');
         }
-
-        rewind($stream);
-        $csv = (string) stream_get_contents($stream);
-        fclose($stream);
-
-        return $csv;
     }
 
     private static function scalar(mixed $value): string
@@ -479,6 +512,11 @@ final class Application
     {
         if (preg_match('/^-?\d+$/', $value) !== 1 || (int) $value < $min) {
             throw new InvalidArgumentException(sprintf('Option %s needs an integer%s, "%s" given', $option, $min > PHP_INT_MIN ? ' >= ' . $min : '', $value));
+        }
+
+        // a cast would silently turn it into PHP_INT_MAX; the filter doesn't accept leading zeros
+        if (filter_var(preg_replace('/^(-?)0+(?=\d)/', '$1', $value), FILTER_VALIDATE_INT) === false) {
+            throw new InvalidArgumentException(sprintf('Option %s is out of range (%d to %d), "%s" given', $option, $min, PHP_INT_MAX, $value));
         }
 
         return (int) $value;

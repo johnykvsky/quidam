@@ -154,6 +154,23 @@ final class UuidTest extends GeneratorTestCase
         $uuid->snowflake(new DateTimeImmutable('2001-01-01'));
     }
 
+    public function testSnowflakeIsMonotonic(): void
+    {
+        $clock = new FrozenClock(new DateTimeImmutable('2026-10-09 12:00:00.123 UTC'));
+
+        foreach ([1, 42, 2026] as $seed) {
+            $uuid = Quidam::create($seed, $clock)->ext(UuidExtensionInterface::class);
+            $previous = 0;
+
+            // more than 4096 - the 12-bit sequence overflows
+            for ($i = 0; $i < 10000; ++$i) {
+                $id = $uuid->snowflake();
+                self::assertGreaterThan($previous, $id);
+                $previous = $id;
+            }
+        }
+    }
+
     public function testNilAndMaxConstants(): void
     {
         self::assertSame('00000000-0000-0000-0000-000000000000', Uuid::NIL);

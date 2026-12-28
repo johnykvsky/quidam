@@ -418,6 +418,7 @@ foreach (range(1, 100) as $id) {
 * forks can be nested - `fork('users.1')->fork('address')` is stable too
 * without seed, forks are random as well (nothing to derive from)
 * extensions of a fork are fresh, like after `with*()`; **unique memory and sequences are shared** with the parent, so `unique('users.email', ...)` stays unique across forks
+* that makes `unique()` the exception to stable records: when two records draw the same value, the later one draws again - so its value depends on which records were made before. For values both unique and stable, put the record's id into them instead: `sprintf('%s.%d@%s', $g->internet()->userName(), $id, $g->internet()->safeEmailDomain())`
 * the derived seed comes from the `Seed` service - a randomizer registered as an object (`withDefinition(RandomizerInterface::class, $object)`) is shared as is and not forked; pass the seed to `create()`
 * secure generators stay secure in forks
 

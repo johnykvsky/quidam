@@ -62,7 +62,7 @@ $orderValue = $generator->number()->numberBetween($min, $max);
 ## Notes
 
 * empty array throws in `randomElement()`, `randomElements()`, `randomKey()`, `weightedElement()`
-* `randomElements(..., unique: true)` compares values, throws when array has fewer unique values than requested
+* `randomElements(..., unique: true)` compares values strictly, like `unique()` - `1`, `'1'` and `'01'` are different; objects are equal when their properties are (two equal dates count as one). Throws when array has fewer unique values than requested
 * `getInt()` / `getFloat()` throw when `$min > $max`
 * `getBool()` chance: `int` is a percent (0-100), `float` a probability (0.0-1.0) - out of range throws
 * `weightedElement()` throws for negative weights or when all weights are zero

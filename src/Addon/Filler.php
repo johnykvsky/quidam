@@ -16,6 +16,7 @@ use Quidam\Definitions\Extension\EnumExtensionInterface;
 use Quidam\Definitions\Extension\LoremExtensionInterface;
 use Quidam\Definitions\Randomizer\RandomizerInterface;
 use Quidam\Exception\InvalidArgumentException;
+use Quidam\Sequence\SequenceMemory;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionParameter;
@@ -34,7 +35,8 @@ use ReflectionUnionType;
  *    ("isActive") - rules are Template expressions, i.e. 'internet.email', or "@key" / "@address.city" of one
  *    Profile::person() shared by the whole object, so name, email, age, phone and address parts belong together
  * 3. default value of the parameter / property, when it has one
- * 4. type - int, float, bool, string, DateTime*, enum, other class (filled recursively), array (empty)
+ * 4. type - int, float, bool, string, DateTime*, enum, other class (filled recursively), array (elements by its
+ *    docblock type, i.e. list<ItemDto>, empty without one); int $id counts objects: 1, 2, 3...
  *
  * Extend the class and override the rule constants to add or change rules.
  */
@@ -130,6 +132,9 @@ class Filler implements FillerInterface
     /** @var list<string> first word of the name meaning a boolean, i.e. "isActive", "has_children" */
     protected const array BOOLEAN_PREFIXES = ['is', 'has', 'can', 'should', 'was', 'allow', 'enable', 'enabled', 'show'];
 
+    /** Typed lists (list<ItemDto>) get 1 to this many elements */
+    protected const int MAX_LIST_ITEMS = 3;
+
     /** Nested objects are filled up to this depth - deeper ones use default / null, or throw */
     protected const int MAX_DEPTH = 3;
 
@@ -138,13 +143,17 @@ class Filler implements FillerInterface
     /** @var array<mixed>|null profile()->person() shared by the object being filled, created on first use */
     private ?array $profile = null;
 
+    private readonly SequenceMemory $sequences;
+
     public function __construct(
         protected readonly TemplateInterface $template,
         protected readonly RandomizerInterface $randomizer,
         protected readonly LoremExtensionInterface $lorem,
         protected readonly DateTimeExtensionInterface $dateTime,
         protected readonly EnumExtensionInterface $enum,
+        ?SequenceMemory $sequences = null,
     ) {
+        $this->sequences = $sequences ?? new SequenceMemory();
     }
 
     /**
@@ -262,16 +271,22 @@ class Filler implements FillerInterface
                 break;
             }
 
-            $arguments[] = array_key_exists($parameter->getName(), $overrides)
-                ? $this->override($overrides[$parameter->getName()])
-                : $this->value(
-                    $parameter->getName(),
-                    $parameter->getType(),
-                    $parameter->isDefaultValueAvailable(),
-                    $parameter->isDefaultValueAvailable() ? $parameter->getDefaultValue() : null,
-                    $depth,
-                    sprintf('%s::__construct() parameter $%s', $class, $parameter->getName()),
-                );
+            if (array_key_exists($parameter->getName(), $overrides)) {
+                $arguments[] = $this->override($overrides[$parameter->getName()]);
+                continue;
+            }
+
+            $value = $this->value(
+                $parameter->getName(),
+                $parameter->getType(),
+                $parameter->isDefaultValueAvailable(),
+                $parameter->isDefaultValueAvailable() ? $parameter->getDefaultValue() : null,
+                $depth,
+                sprintf('%s::__construct() parameter $%s', $class, $parameter->getName()),
+            );
+            $arguments[] = $value === [] && !$parameter->isDefaultValueAvailable()
+                ? $this->typedList(DocblockListType::ofParameter($parameter), $depth)
+                : $value;
         }
 
         $object = $reflection->newInstanceArgs($arguments);
@@ -281,9 +296,13 @@ class Filler implements FillerInterface
                 continue;
             }
 
-            $property->setValue($object, array_key_exists($property->getName(), $overrides)
-                ? $this->override($overrides[$property->getName()])
-                : $this->value($property->getName(), $property->getType(), false, null, $depth, sprintf('%s::$%s', $class, $property->getName())));
+            if (array_key_exists($property->getName(), $overrides)) {
+                $property->setValue($object, $this->override($overrides[$property->getName()]));
+                continue;
+            }
+
+            $value = $this->value($property->getName(), $property->getType(), false, null, $depth, sprintf('%s::$%s', $class, $property->getName()));
+            $property->setValue($object, $value === [] ? $this->typedList(DocblockListType::ofProperty($property), $depth) : $value);
         }
 
         return $object;
@@ -302,6 +321,11 @@ class Filler implements FillerInterface
 
         if ($hasDefault) {
             return $default;
+        }
+
+        // the context has the class name, so every class counts its own ids
+        if ($type instanceof ReflectionNamedType && $type->getName() === 'int' && $this->words($name) === ['id']) {
+            return $this->sequences->next('filler.' . $context);
         }
 
         foreach ($this->namedTypes($type) as $namedType) {
@@ -373,6 +397,49 @@ class Filler implements FillerInterface
             class_exists($name) && $depth < static::MAX_DEPTH && new ReflectionClass($name)->isInstantiable() => $this->build($name, [], $depth + 1),
             default => null,
         };
+    }
+
+    /**
+     * 1 - MAX_LIST_ITEMS elements of given type - empty list when the type is unknown or can't be filled (an interface,
+     * objects nested too deep)
+     *
+     * @param string|null $type scalar type or class name
+     * @return list<mixed>
+     */
+    protected function typedList(?string $type, int $depth): array
+    {
+        if ($type === null || (class_exists($type) && !enum_exists($type) && $depth >= static::MAX_DEPTH)) {
+            return [];
+        }
+
+        $items = [];
+
+        try {
+            for ($i = $this->randomizer->getInt(1, static::MAX_LIST_ITEMS); $i > 0; --$i) {
+                $item = match (true) {
+                    $type === 'int' => $this->randomizer->getInt(1, 1000),
+                    $type === 'float' => round($this->randomizer->getFloat(0, 1000), 2),
+                    $type === 'bool' => $this->randomizer->getBool(),
+                    $type === 'string' => $this->lorem->word(),
+                    $type === DateTimeImmutable::class, $type === DateTimeInterface::class => $this->dateTime->dateTime(),
+                    $type === PhpDateTime::class => PhpDateTime::createFromImmutable($this->dateTime->dateTime()),
+                    enum_exists($type) => $this->enum->enumCase($type),
+                    class_exists($type) && new ReflectionClass($type)->isInstantiable() => $this->build($type, [], $depth + 1),
+                    default => null,
+                };
+
+                if ($item === null) {
+                    return [];
+                }
+
+                $items[] = $item;
+            }
+        } catch (InvalidArgumentException) {
+            // an element needs an override (i.e. a required interface) - there's no way to pass one
+            return [];
+        }
+
+        return $items;
     }
 
     /**

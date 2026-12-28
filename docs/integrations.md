@@ -19,28 +19,17 @@ The framework's container only holds the `Quidam` service - Quidam keeps its own
 Random data finds more bugs than fixed data, but a failure has to be reproducible. Use a new seed on every run and print it when a test fails:
 
 ```php
-use Quidam\Quidam;
 use PHPUnit\Framework\TestCase;
+use Quidam\Testing\UsesQuidamTrait;
 
-abstract class QuidamTestCase extends TestCase
+final class ImportTest extends TestCase
 {
-    protected Quidam $generator;
+    use UsesQuidamTrait;
 
-    private int $seed;
-
-    protected function setUp(): void
+    public function testImportsUsers(): void
     {
-        parent::setUp();
-
-        $this->seed = (int) (getenv('QUIDAM_SEED') ?: random_int(1, PHP_INT_MAX));
-        $this->generator = Quidam::create(seed: $this->seed);
-    }
-
-    protected function onNotSuccessfulTest(Throwable $t): never
-    {
-        fwrite(STDERR, sprintf("\n%s failed with Quidam seed %d - rerun with QUIDAM_SEED=%d\n", $this->name(), $this->seed, $this->seed));
-
-        parent::onNotSuccessfulTest($t);
+        $email = $this->quidam()->internet()->email();
+        // ...
     }
 }
 ```
@@ -52,7 +41,16 @@ testImportsUsers failed with Quidam seed 4127843901 - rerun with QUIDAM_SEED=412
 $ QUIDAM_SEED=4127843901 vendor/bin/phpunit --filter testImportsUsers     # same data, same failure
 ```
 
-Every test gets a fresh instance (fresh unique memory and sequences). Add a frozen clock (`new FrozenClock('2026-01-01 12:00 UTC')`) to `create()` when the test depends on dates - see [Clock](quidam.md#clock). The same base class works for Pest (`uses(QuidamTestCase::class)`).
+Every test gets a fresh instance (fresh unique memory and sequences). Only tests which used the generator print a seed. For a frozen clock, a language pack or your own definitions override `createQuidam()` - i.e. in a base class of your tests:
+
+```php
+protected function createQuidam(int $seed): Quidam
+{
+    return Quidam::create($seed, new FrozenClock('2026-01-01 12:00 UTC'));
+}
+```
+
+A frozen clock matters when the test depends on dates - see [Clock](quidam.md#clock). The trait works for Pest too (`uses(UsesQuidamTrait::class)`). A test class with its own `onNotSuccessfulTest()` replaces the trait's one - alias it (`use UsesQuidamTrait { onNotSuccessfulTest as reportSeed; }`) and call it.
 
 ## Laravel
 
@@ -118,7 +116,7 @@ class UserFactory extends Factory
 
         return [
             'name' => $person['name'],
-            'email' => $generator->unique('users.email', fn (Quidam $d) => $d->internet()->email()),
+            'email' => $generator->unique('users.email', fn (Quidam $d) => $d->internet()->email($person['firstName'], $person['lastName'])),
             'birth_date' => $person['dateOfBirth'],
             'password' => bcrypt('password'),
         ];
@@ -140,10 +138,11 @@ class DatabaseSeeder extends Seeder
     {
         foreach (range(1, 100) as $id) {
             $d = $generator->fork('users.' . $id);          // user 42 is the same on every seeding
+            $person = $d->profile()->person();
 
             User::create([
-                'name' => $d->person()->name(),
-                'email' => $d->unique('users.email', fn (Quidam $x) => $x->internet()->email()),
+                'name' => $person['name'],
+                'email' => sprintf('%s.%d@example.com', $person['userName'], $id),     // unique thanks to the id
                 'password' => bcrypt('password'),
             ]);
         }
@@ -152,6 +151,8 @@ class DatabaseSeeder extends Seeder
 ```
 
 Run with `QUIDAM_SEED=2026 php artisan db:seed` for the same database every time. Forks keep each user stable when you add columns or change the number of users - see [Forks](quidam.md#forks---stable-records).
+
+The email has the id in it instead of `unique()`: a value drawn again because another record already has it depends on the records made before, so it could change with their number or order.
 
 ## Symfony
 
@@ -216,7 +217,7 @@ final class UserFixtures extends Fixture
 
             $user = new User(
                 name: $person['name'],
-                email: $d->unique('users.email', fn (Quidam $x) => $x->internet()->email($person['firstName'], $person['lastName'])),
+                email: sprintf('%s.%d@example.com', $person['userName'], $id),     // unique and stable
             );
 
             $manager->persist($user);
@@ -254,9 +255,11 @@ final class UserFactory extends PersistentObjectFactory
 
     protected function defaults(): array
     {
+        $person = $this->generator->profile()->person();
+
         return [
-            'name' => $this->generator->person()->name(),
-            'email' => $this->generator->unique('users.email', fn (Quidam $d) => $d->internet()->email()),
+            'name' => $person['name'],
+            'email' => $this->generator->unique('users.email', fn (Quidam $d) => $d->internet()->email($person['firstName'], $person['lastName'])),
         ];
     }
 }
@@ -329,5 +332,5 @@ Slim has no seeders - in a seeding script (Phinx seed, Doctrine fixtures, plain 
 * **one instance per test** - unique memory and sequences belong to the instance; scoped / per-kernel services give that for free, never keep a Quidam in a static property shared across tests
 * **framework clock** - pass the framework's clock (Laravel adapter, Symfony `clock` service, a PSR-20 clock in Slim's container), so time travel in tests applies to generated dates too
 * **seed from environment** - random by default, `QUIDAM_SEED` to reproduce a failure or get the same seeded database
-* **forks for seeders and fixtures** - `fork('table.' . $id)` keeps records stable while the seeding code changes
+* **forks for seeders and fixtures** - `fork('table.' . $id)` keeps records stable while the seeding code changes; make their unique values from `$id`, not with `unique()`
 * **unique keys per column** - `'users.email'` shared by every factory, fixture and seeder writing that column

@@ -39,6 +39,7 @@ use Quidam\Definitions\Extension\VehicleExtensionInterface;
 use Quidam\Definitions\Extension\VersionExtensionInterface;
 use Quidam\Definitions\Randomizer\RandomizerInterface;
 use Quidam\Quidam;
+use Quidam\Test\Fixtures\Filler\FillerOrder;
 use Quidam\Test\Fixtures\Filler\FillerUser;
 use Quidam\Test\Fixtures\FrozenClock;
 use Quidam\Test\Fixtures\PlProviderPack;
@@ -148,7 +149,7 @@ final class SeededOutputTest extends TestCase
             ]),
             [InternetExtensionInterface::class, 'email', ['Anna', 'Kowalski']],
             [InternetExtensionInterface::class, 'url', [true]],
-            ...self::each(InternetExtensionInterface::class, ['urlPath', 'safeEmailDomain']),
+            ...self::each(InternetExtensionInterface::class, ['urlPath', 'safeEmailDomain', 'safeUrl']),
             ...self::each(LanguageExtensionInterface::class, ['language', 'languageCode', 'languageData', 'locale']),
             ...self::each(LoremExtensionInterface::class, ['word', 'words', 'sentence', 'sentences', 'paragraph', 'paragraphs', 'text']),
             ...self::each(NumberExtensionInterface::class, ['numberBetween', 'randomDigit', 'randomDigitNotZero', 'randomNumber', 'randomFloat', 'gaussian', 'gaussianInt', 'boolean']),
@@ -198,6 +199,7 @@ final class SeededOutputTest extends TestCase
             ...self::each(EdgeCasesInterface::class, ['string', 'longString']),
             [EdgeCasesInterface::class, 'string', ['injection']],
             [FillerInterface::class, 'make', [FillerUser::class]],
+            [FillerInterface::class, 'make', [FillerOrder::class]],
             [FillerInterface::class, 'array', [['id', 'firstName', 'email', 'city', 'postcode', 'phone', 'createdAt', 'isActive', 'price', 'whatever']]],
             ...self::each(RichTextInterface::class, ['html', 'htmlDocument', 'markdown']),
             [TextInterface::class, 'realText', []],

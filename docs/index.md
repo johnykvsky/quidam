@@ -83,5 +83,6 @@ Opt-in classes beyond the core extensions - registered under their interfaces (`
 ## Tools
 
 * [Command line](cli.md) - `vendor/bin/quidam internet.email -n 5 --unique`, templates, JSON / CSV output
+* [PHPUnit trait](integrations.md#phpunit---random-seed-you-can-reproduce) - `Quidam\Testing\UsesQuidamTrait`: a generator per test, a failed test prints the seed which repeats it
 * [Seed snapshots](quidam.md#the-same-guard-for-your-extensions-and-packs) - `Quidam\Testing\SeedSnapshot` guards seeded output of your packs and extensions
 

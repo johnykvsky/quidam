@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Quidam\Test\Randomizer;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Quidam\Core\Randomizer\SecureRandomizer;
@@ -11,6 +12,8 @@ use Quidam\Core\Randomizer\XoshiroRandomizer;
 use Quidam\Definitions\Randomizer\RandomizerInterface;
 use Quidam\Definitions\Randomizer\SecureRandomizerInterface;
 use Quidam\Exception\InvalidArgumentException;
+use Quidam\Quidam;
+use Quidam\Test\Fixtures\Suit;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer as PhpRandomizer;
 
@@ -78,6 +81,30 @@ final class RandomizerTest extends TestCase
         $many = $randomizer->randomElements([1, 2], 10);
         self::assertCount(10, $many);
         self::assertSame([], $randomizer->randomElements([1], 0));
+    }
+
+    public function testUniqueElementsAreComparedStrictly(): void
+    {
+        $randomizer = Quidam::create(seed: 1)->random();
+        $lists = [
+            ['1', '01', '1.0', 1, 1.0],
+            ['0e123', '0e456'],
+            [null, '', 0, false, [], '0'],
+            [[1], ['1']],
+            Suit::cases(),
+            [new DateTimeImmutable('2026-01-01 UTC'), new DateTimeImmutable('2026-01-02 UTC')],
+        ];
+
+        foreach ($lists as $list) {
+            $picked = $randomizer->randomElements([...$list, ...$list], count($list), true);
+
+            foreach ($list as $value) {
+                self::assertContains($value, $picked);
+            }
+        }
+
+        $this->expectException(InvalidArgumentException::class);
+        $randomizer->randomElements([new DateTimeImmutable('2026-01-01 UTC'), new DateTimeImmutable('2026-01-01 UTC')], 2, true);
     }
 
     public function testRandomKeyMatchesIndexOfSameRandomInt(): void

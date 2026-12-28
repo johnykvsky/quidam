@@ -41,14 +41,29 @@ interface InternetExtensionInterface extends ExtensionInterface
      */
     public function password(int $minLength = 8, int $maxLength = 20): string;
 
+    /**
+     * Generated domain, e.g. "norris-labs.biz" - may be a real one, see safeEmailDomain() for reserved domains
+     */
     public function domainName(): string;
 
     public function domainWord(): string;
 
     public function tld(): string;
 
-    /** @param bool $withQuery Appends 1-3 query parameters, e.g. "?page=4&sort=quia" */
+    /**
+     * URL in a generated domain (domainName()) - may be a real one, don't request it. See safeUrl() for reserved domains.
+     *
+     * @param bool $withQuery Appends 1-3 query parameters, e.g. "?page=4&sort=quia"
+     */
     public function url(bool $withQuery = false): string;
+
+    /**
+     * URL in reserved example.* domain - safe to request, there's no real site behind it, e.g.
+     * "https://www.example.org/rem-omnis-ut.html"
+     *
+     * @param bool $withQuery Appends 1-3 query parameters, e.g. "?page=4&sort=quia"
+     */
+    public function safeUrl(bool $withQuery = false): string;
 
     /**
      * "https" (70%) or "http"
@@ -56,7 +71,7 @@ interface InternetExtensionInterface extends ExtensionInterface
     public function protocol(): string;
 
     /**
-     * Server host name, e.g. "web-03.norris-labs.biz"
+     * Server host name in a generated domain (may be a real one), e.g. "web-03.norris-labs.biz"
      */
     public function hostname(): string;
 

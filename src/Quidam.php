@@ -34,7 +34,7 @@ use Quidam\Strategy\ValidStrategy;
  * given instance:
  *
  *   $generator = Quidam::create();
- *   $generator->person()->name();   // typed shortcut of $generator->person()->name()
+ *   $generator->person()->name();   // typed shortcut of $generator->ext(PersonExtensionInterface::class)->name()
  *
  * Immutable - with*() return new instance with fresh extensions.
  */

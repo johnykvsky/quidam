@@ -172,6 +172,25 @@ final class ApplicationTest extends TestCase
         self::assertStringStartsWith('Usage:', $out);
     }
 
+    public function testJsonListIsPrettyPrinted(): void
+    {
+        foreach (['profile.person', "strings.lexify('?')", 'color.rgbColorAsArray'] as $expression) {
+            [, $out] = $this->cli($expression, '-n', '3', '-f', 'json');
+
+            self::assertSame(json_encode(json_decode($out, false, flags: JSON_THROW_ON_ERROR), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION) . "\n", $out);
+        }
+    }
+
+    public function testBigIntegersWithinRange(): void
+    {
+        [$code, $max] = $this->cli('uuid.uuid4', '-s', (string) PHP_INT_MAX);
+        [, $zeros] = $this->cli('uuid.uuid4', '-s', '00' . PHP_INT_MAX);
+        [$min] = $this->cli('uuid.uuid4', '-s', (string) PHP_INT_MIN);
+
+        self::assertSame([0, 0], [$code, $min]);
+        self::assertSame($max, $zeros);
+    }
+
     /** @return iterable<string, array{list<string>, int, string}> */
     public static function errors(): iterable
     {
@@ -181,6 +200,8 @@ final class ApplicationTest extends TestCase
         yield 'unknown option' => [['person.name', '--colour'], 2, 'Unknown option "--colour"'];
         yield 'missing value' => [['person.name', '-n'], 2, 'Option -n needs a value'];
         yield 'bad count' => [['person.name', '-n', 'many'], 2, 'needs an integer >= 1'];
+        yield 'seed out of range' => [['person.name', '-s', '99999999999999999999'], 2, 'Option -s is out of range'];
+        yield 'binary as json' => [['random.getBytes(64)', '-n', '20', '-f', 'json'], 1, 'Value cannot be written as JSON'];
         yield 'bad format' => [['person.name', '-f', 'xml'], 2, 'Unknown format "xml"'];
         yield 'bad timezone' => [['person.name', '--timezone', 'Mars/Base'], 2, 'Unknown timezone'];
         yield 'flag with value' => [['person.name', '--unique=yes'], 2, "doesn't take a value"];

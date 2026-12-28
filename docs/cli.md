@@ -63,7 +63,7 @@ quidam 'payment.iban(countryCode: "PL", formatted: true)'
 | Option | Meaning |
 |---|---|
 | `-n`, `--count <n>` | number of values, default 1 |
-| `-s`, `--seed <int>` | seed - the same seed (and `--now`) gives the same values on every run |
+| `-s`, `--seed <int>` | 64-bit integer seed - the same seed (and `--now`) gives the same values on every run |
 | `-u`, `--unique` | all values different from each other (fails when not enough unique values exist) |
 | `-t`, `--template <text>` | template instead of one expression |
 | `-f`, `--format <format>` | `text` (default), `json` or `csv` |
@@ -140,6 +140,10 @@ quidam -l pl_PL --list phoneNumber
 ```
 
 ## Errors
+
+Output is printed when all values are ready - on error there's none. It waits in a temporary stream (on disk when big), so `-n 1000000` doesn't need more memory; only `--unique` does, to remember the values.
+
+Binary values (`random.getBytes`) can't be written as JSON - use `text`.
 
 Unknown aliases, methods, bad arguments and options print `Error: ...` to stderr. Exit codes: `0` success, `1` error while generating (unknown method, invalid argument, not enough unique values), `2` invalid command line.
 

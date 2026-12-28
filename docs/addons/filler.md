@@ -58,10 +58,38 @@ For every constructor parameter and public property, first match wins:
 | `DateTimeImmutable`, `DateTimeInterface`, `DateTime` | random date (clock based) |
 | enum (backed or unit) | random case |
 | other class | filled recursively (up to 3 levels deep) |
-| `array`, `iterable` | `[]` |
+| `array`, `iterable` | 1-3 elements when a docblock gives their type, otherwise `[]` - see [Typed lists](#typed-lists) |
+| `int $id` | 1, 2, 3... for every class - see [Integer ids](#integer-ids) |
 | interface, abstract class | not guessed - `null` when nullable, otherwise throws asking for an override |
 
 A name rule result is converted to the declared type when possible (`string $createdAt` gets `'2025-03-12 01:17:14'`, `string $age` gets `'47'`). When it can't be (`int $email`), the type rule is used instead.
+
+### Typed lists
+
+Element type comes from `@param` of the constructor or `@var` of the property:
+
+```php
+final class OrderDto
+{
+    /** @param list<OrderItemDto> $items */
+    public function __construct(
+        public int $id,
+        public array $items,        // 1-3 OrderItemDto objects
+    ) {
+    }
+}
+```
+
+* read: `list<T>`, `non-empty-list<T>`, `array<T>`, `array<int, T>`, `iterable<T>`, `T[]` - `T` is a class, an enum, a date, `int`, `float`, `bool` or `string`; class names are resolved through the file's imports and namespace
+* stay `[]`: string keys, unions and shapes, elements which can't be built without an override (i.e. a required interface), objects nested deeper than 3 levels
+* a default value is kept - `array $items = []` stays empty; pass `['items' => []]` to get an empty list otherwise
+* number of elements: `MAX_LIST_ITEMS` constant of a subclass, exact lists as an override with [`many()`](../quidam.md#many-values-and-sequences)
+
+### Integer ids
+
+`int $id` counts objects of the class: 1, 2, 3... - no duplicates in unique columns. Counters are [sequences](../quidam.md#many-values-and-sequences) of the generator: `with*()` and `resetSequence()` start them again, forks share them - so in a fork the id depends on the objects made before. When it must belong to the record, pass it: `$generator->fork('users.' . $id)->ext(FillerInterface::class)->make(User::class, ['id' => $id])`.
+
+`?int $id = null` keeps `null` (a new entity), `int $userId` stays a random number.
 
 ### People and places belong together
 

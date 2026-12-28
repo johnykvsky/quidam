@@ -619,6 +619,10 @@
         "example.org",
         "example.com"
     ],
+    "1 Internet::safeUrl()": [
+        "http://example.org/reprehenderit-cupiditate-deserunt-error-earum.html",
+        "http://example.com/"
+    ],
     "1 Language::language()": [
         "Ganda",
         "Kuanyama"
@@ -1035,7 +1039,7 @@
     ],
     "1 Uuid::snowflake()": [
         2011747688764955882,
-        2011747688765277095
+        2011747688764955883
     ],
     "1 Uuid::uuid7()": [
         "019bc134-78bb-70c5-aa4c-364796553b85",
@@ -1257,6 +1261,198 @@
             "role": "user",
             "deletedAt": "2025-03-15T15:51:30.000000+00:00",
             "billingAddress": null
+        }
+    ],
+    "1 FillerInterface::make(\"Quidam\\\\Test\\\\Fixtures\\\\Filler\\\\FillerOrder\")": [
+        {
+            "class": "Quidam\\Test\\Fixtures\\Filler\\FillerOrder",
+            "property": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Olivier Avenue",
+                    "city": "Evachester",
+                    "zipCode": "82778",
+                    "country": "Namibia"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Sanders Gardens",
+                    "city": "Lake Gabriel",
+                    "zipCode": "1661",
+                    "country": "Ghana"
+                }
+            ],
+            "items": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Ford Row",
+                    "city": "South Samanthaport",
+                    "zipCode": "68598",
+                    "country": "Eswatini"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Matthews Lane",
+                    "city": "Oliviastad",
+                    "zipCode": "7924",
+                    "country": "Luxembourg"
+                }
+            ],
+            "promoted": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Amelia Row",
+                    "city": "West Parker",
+                    "zipCode": "11308",
+                    "country": "Palau"
+                }
+            ],
+            "short": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Hall Close",
+                    "city": "West Jackieshire",
+                    "zipCode": "29923",
+                    "country": "Martinique"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Green Drive",
+                    "city": "South Carlstad",
+                    "zipCode": "7141",
+                    "country": "Paraguay"
+                }
+            ],
+            "imported": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "tempore"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "adipisci"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "nostrum"
+                }
+            ],
+            "suits": [
+                "Quidam\\Test\\Fixtures\\Suit::Hearts",
+                "Quidam\\Test\\Fixtures\\Suit::Spades"
+            ],
+            "numbers": [
+                415
+            ],
+            "dates": [
+                "1987-06-04T17:23:54.000000+00:00",
+                "1986-05-02T00:57:44.000000+00:00"
+            ],
+            "untyped": [],
+            "clocks": [],
+            "services": [],
+            "map": [],
+            "defaults": []
+        },
+        {
+            "class": "Quidam\\Test\\Fixtures\\Filler\\FillerOrder",
+            "property": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Catherine Terrace",
+                    "city": "North Elizabethland",
+                    "zipCode": "5287",
+                    "country": "Gambia"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Morgan Drive",
+                    "city": "East Evelyn",
+                    "zipCode": "23652",
+                    "country": "Fiji"
+                }
+            ],
+            "items": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Aaron Avenue",
+                    "city": "East Howard",
+                    "zipCode": "06738",
+                    "country": "Ireland"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Kelly Avenue",
+                    "city": "Margarettown",
+                    "zipCode": "62040",
+                    "country": "Argentina"
+                }
+            ],
+            "promoted": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "David Crescent",
+                    "city": "Valeriechester",
+                    "zipCode": "9315",
+                    "country": "Marshall Islands"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Charlotte Terrace",
+                    "city": "Phillipsburgh",
+                    "zipCode": "2695",
+                    "country": "Chad"
+                }
+            ],
+            "short": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "David Drive",
+                    "city": "Willisford",
+                    "zipCode": "34797",
+                    "country": "Maldives"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Adams Court",
+                    "city": "North Felixview",
+                    "zipCode": "6394",
+                    "country": "Heard Island and McDonald Islands"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Heather Road",
+                    "city": "Bakerhaven",
+                    "zipCode": "5047",
+                    "country": "Poland"
+                }
+            ],
+            "imported": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "consequatur"
+                }
+            ],
+            "suits": [
+                "Quidam\\Test\\Fixtures\\Suit::Hearts",
+                "Quidam\\Test\\Fixtures\\Suit::Hearts",
+                "Quidam\\Test\\Fixtures\\Suit::Spades"
+            ],
+            "numbers": [
+                468,
+                427,
+                991
+            ],
+            "dates": [
+                "1980-07-26T12:16:50.000000+00:00",
+                "1999-02-22T11:56:58.000000+00:00",
+                "2001-12-06T09:42:18.000000+00:00"
+            ],
+            "untyped": [],
+            "clocks": [],
+            "services": [],
+            "map": [],
+            "defaults": []
         }
     ],
     "1 FillerInterface::array([\"id\",\"firstName\",\"email\",\"city\",\"postcode\",\"phone\",\"createdAt\",\"isActive\",\"price\",\"whatever\"])": [
@@ -2019,6 +2215,10 @@
         "example.com",
         "example.org"
     ],
+    "42 Internet::safeUrl()": [
+        "https://www.example.net/minus-dolorem-eligendi-consectetur-ut-tempora-quo",
+        "https://example.com/accusantium-repudiandae-voluptatum-quod-in-quibusdam-dicta.html"
+    ],
     "42 Language::language()": [
         "Tsonga",
         "English"
@@ -2435,7 +2635,7 @@
     ],
     "42 Uuid::snowflake()": [
         2011747688767384190,
-        2011747688765853857
+        2011747688767384191
     ],
     "42 Uuid::uuid7()": [
         "019bc134-78bb-7716-be3a-116d86d90461",
@@ -2657,6 +2857,150 @@
             "role": "user",
             "deletedAt": "2024-04-09T22:24:16.000000+00:00",
             "billingAddress": null
+        }
+    ],
+    "42 FillerInterface::make(\"Quidam\\\\Test\\\\Fixtures\\\\Filler\\\\FillerOrder\")": [
+        {
+            "class": "Quidam\\Test\\Fixtures\\Filler\\FillerOrder",
+            "property": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Dennis Hill",
+                    "city": "West Jasontown",
+                    "zipCode": "8005",
+                    "country": "Turks and Caicos Islands"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Mark Square",
+                    "city": "Evanton",
+                    "zipCode": "7578",
+                    "country": "Christmas Island"
+                }
+            ],
+            "items": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Garett Crescent",
+                    "city": "Jamesberg",
+                    "zipCode": "7756",
+                    "country": "Palestine"
+                }
+            ],
+            "promoted": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Elizabeth Place",
+                    "city": "West Ruthtown",
+                    "zipCode": "4045",
+                    "country": "Syria"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Wilma Square",
+                    "city": "Cooperside",
+                    "zipCode": "18080",
+                    "country": "Liberia"
+                }
+            ],
+            "short": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Patterson Crescent",
+                    "city": "East Howard",
+                    "zipCode": "2896",
+                    "country": "Qatar"
+                }
+            ],
+            "imported": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "accusamus"
+                }
+            ],
+            "suits": [
+                "Quidam\\Test\\Fixtures\\Suit::Hearts",
+                "Quidam\\Test\\Fixtures\\Suit::Spades"
+            ],
+            "numbers": [
+                848,
+                140
+            ],
+            "dates": [
+                "1978-11-05T04:09:55.000000+00:00"
+            ],
+            "untyped": [],
+            "clocks": [],
+            "services": [],
+            "map": [],
+            "defaults": []
+        },
+        {
+            "class": "Quidam\\Test\\Fixtures\\Filler\\FillerOrder",
+            "property": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Carl Avenue",
+                    "city": "Lake Richard",
+                    "zipCode": "46833",
+                    "country": "Bahrain"
+                }
+            ],
+            "items": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Jamie Hill",
+                    "city": "South Paulawood",
+                    "zipCode": "13591",
+                    "country": "Cocos Islands"
+                }
+            ],
+            "promoted": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Andrew Drive",
+                    "city": "Patrickland",
+                    "zipCode": "2873",
+                    "country": "Spain"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Casey Terrace",
+                    "city": "Griffinton",
+                    "zipCode": "7595",
+                    "country": "Maldives"
+                }
+            ],
+            "short": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Olivier Square",
+                    "city": "East Alexandraberg",
+                    "zipCode": "71067",
+                    "country": "Uganda"
+                }
+            ],
+            "imported": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "culpa"
+                }
+            ],
+            "suits": [
+                "Quidam\\Test\\Fixtures\\Suit::Spades"
+            ],
+            "numbers": [
+                711
+            ],
+            "dates": [
+                "1987-07-20T02:26:48.000000+00:00",
+                "1978-09-03T18:23:36.000000+00:00"
+            ],
+            "untyped": [],
+            "clocks": [],
+            "services": [],
+            "map": [],
+            "defaults": []
         }
     ],
     "42 FillerInterface::array([\"id\",\"firstName\",\"email\",\"city\",\"postcode\",\"phone\",\"createdAt\",\"isActive\",\"price\",\"whatever\"])": [
@@ -3419,6 +3763,10 @@
         "example.com",
         "example.net"
     ],
+    "2026 Internet::safeUrl()": [
+        "http://www.example.com/quia-impedit-odit-fugiat-quisquam-harum-ea.html",
+        "https://example.net/placeat-neque-ipsam-voluptates-aspernatur-inventore-ea"
+    ],
     "2026 Language::language()": [
         "Tahitian",
         "Twi"
@@ -3835,7 +4183,7 @@
     ],
     "2026 Uuid::snowflake()": [
         2011747688766331096,
-        2011747688767137538
+        2011747688766331097
     ],
     "2026 Uuid::uuid7()": [
         "019bc134-78bb-7615-9818-6d6d94379f48",
@@ -4057,6 +4405,171 @@
             "role": "user",
             "deletedAt": "2025-11-17T06:24:05.000000+00:00",
             "billingAddress": null
+        }
+    ],
+    "2026 FillerInterface::make(\"Quidam\\\\Test\\\\Fixtures\\\\Filler\\\\FillerOrder\")": [
+        {
+            "class": "Quidam\\Test\\Fixtures\\Filler\\FillerOrder",
+            "property": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Miller Road",
+                    "city": "West Drew",
+                    "zipCode": "8661",
+                    "country": "Guadeloupe"
+                }
+            ],
+            "items": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Valerie Court",
+                    "city": "South David",
+                    "zipCode": "1963",
+                    "country": "Belize"
+                }
+            ],
+            "promoted": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Webb Alley",
+                    "city": "East Cameronbrook",
+                    "zipCode": "73141",
+                    "country": "Cambodia"
+                }
+            ],
+            "short": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Norris Boulevard",
+                    "city": "Johnbridge",
+                    "zipCode": "0482",
+                    "country": "Guinea"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Sawyer Court",
+                    "city": "North Taylorford",
+                    "zipCode": "74662",
+                    "country": "Benin"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Roberts Park",
+                    "city": "Rowanchester",
+                    "zipCode": "4592",
+                    "country": "Mauritius"
+                }
+            ],
+            "imported": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "molestias"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "sit"
+                }
+            ],
+            "suits": [
+                "Quidam\\Test\\Fixtures\\Suit::Spades"
+            ],
+            "numbers": [
+                923,
+                259,
+                604
+            ],
+            "dates": [
+                "1981-01-19T21:33:11.000000+00:00"
+            ],
+            "untyped": [],
+            "clocks": [],
+            "services": [],
+            "map": [],
+            "defaults": []
+        },
+        {
+            "class": "Quidam\\Test\\Fixtures\\Filler\\FillerOrder",
+            "property": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Hayden Crescent",
+                    "city": "Stellaville",
+                    "zipCode": "28740",
+                    "country": "Jersey"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Evan Place",
+                    "city": "Lilystad",
+                    "zipCode": "8665",
+                    "country": "British Indian Ocean Territory"
+                }
+            ],
+            "items": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Riley Alley",
+                    "city": "Hughesfurt",
+                    "zipCode": "1260",
+                    "country": "United States Minor Outlying Islands"
+                }
+            ],
+            "promoted": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Charlotte Road",
+                    "city": "South Williamburgh",
+                    "zipCode": "70574",
+                    "country": "Dominican Republic"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Sophie Hill",
+                    "city": "South Hazelbrook",
+                    "zipCode": "99855",
+                    "country": "Thailand"
+                }
+            ],
+            "short": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "West Street",
+                    "city": "Vernonville",
+                    "zipCode": "32981",
+                    "country": "United Arab Emirates"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\FillerAddress",
+                    "street": "Madison Lane",
+                    "city": "Lake Henryville",
+                    "zipCode": "52036",
+                    "country": "Tokelau"
+                }
+            ],
+            "imported": [
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "quidem"
+                },
+                {
+                    "class": "Quidam\\Test\\Fixtures\\Filler\\Nested\\FillerValue",
+                    "label": "doloribus"
+                }
+            ],
+            "suits": [
+                "Quidam\\Test\\Fixtures\\Suit::Spades"
+            ],
+            "numbers": [
+                343
+            ],
+            "dates": [
+                "2008-11-11T23:33:25.000000+00:00"
+            ],
+            "untyped": [],
+            "clocks": [],
+            "services": [],
+            "map": [],
+            "defaults": []
         }
     ],
     "2026 FillerInterface::array([\"id\",\"firstName\",\"email\",\"city\",\"postcode\",\"phone\",\"createdAt\",\"isActive\",\"price\",\"whatever\"])": [
