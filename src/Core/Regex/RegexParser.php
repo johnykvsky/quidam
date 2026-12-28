@@ -157,17 +157,19 @@ final class RegexParser
     {
         $char = $this->peek();
 
-        [$min, $max] = match ($char) {
+        $range = match ($char) {
             '*' => [0, self::UNBOUNDED_EXTRA],
             '+' => [1, 1 + self::UNBOUNDED_EXTRA],
             '?' => [0, 1],
-            '{' => $this->parseBraces() ?? [null, null],
-            default => [null, null],
+            '{' => $this->parseBraces(),
+            default => null,
         };
 
-        if ($min === null || $max === null) {
+        if ($range === null) {
             return $node;
         }
+
+        [$min, $max] = $range;
 
         if ($char !== '{') {
             ++$this->position;
